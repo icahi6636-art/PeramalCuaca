@@ -1,0 +1,97 @@
+/* Dukun Cuaca – 7 Days */
+#dukun-cuaca h2 {
+    color: #1f3b73;
+}
+
+.forecast-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.forecast-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    width: 230px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    text-align: left;
+    transition: 0.2s;
+    border-left: 6px solid #1f3b73;
+}
+
+.forecast-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+}
+
+.forecast-card h3 {
+    margin-top: 0;
+    color: #1f3b73;
+}
+
+.forecast-card p {
+    margin: 6px 0;
+    font-size: 15px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .forecast-card {
+        width: 100%;
+    }
+}
+
+/* HERO TANPA KOTAK HITAM BLUR */
+.hero {
+    position: relative;
+    background: url("Depan-sekolah.jpeg") no-repeat center center/cover;
+    padding: 140px 20px;
+    text-align: center;
+    color: white;
+    border-radius: 30px;
+    margin: 20px auto;
+    width: 95%;
+}
+/* Hapus overlay blur */
+.hero::before {
+    content: none !important;
+}
+/* ===== PENANGGULANGAN BENCANA (FINAL & CLEAN) ===== */
+
+#penanggulangan .bencana-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(255,255,255,0.15);
+    padding: 14px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+}
+
+/* ICON BENCANA – SUPER KECIL */
+#penanggulangan .bencana-item img {
+    width: 32px;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* TEKS */
+#penanggulangan .bencana-text h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+}
+
+#penanggulangan .bencana-text p {
+    margin: 2px 0;
+    font-size: 0.9rem;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+    #penanggulangan .bencana-item {
+        align-items: flex-start;
+    }
+}

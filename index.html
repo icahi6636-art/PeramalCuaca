@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ramalan Cuaca 7 Days Kedepan</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== Background Foto Sekolah ===== */
+body {
+    font-family: "Poppins", sans-serif;
+    background: url("Depan-sekolah.jpeg") no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    margin: 0;
+    color: white;
+    overflow-x: hidden;
+}
+
+/* Overlay gelap biar teks tetap terlihat */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px);
+    z-index: -1;
+}
+
+/* ===== LOGO SMK + TKJ ===== */
+.logo-container {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    display: flex;
+    gap: 12px;
+    z-index: 999;
+}
+
+.logo-container img {
+    width: 50px;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* ===== Layout Flex ===== */
+.main {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 200px;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    margin-top: 80px;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.sidebar a {
+    text-decoration: none;
+    color: white;
+    padding: 10px;
+    border-radius: 12px;
+    display: block;
+    transition: 0.3s ease;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+.content {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+/* ==========================
+   WELCOME SECTION (UPDATED)
+   ========================== */
+.welcome-container {
+    text-align: center;
+    margin-top: 200px;           /* konten turun agar tidak nutup tulisan background */
+    padding: 30px 20px;
+    border-radius: 20px;
+    display: inline-block;
+    width: 90%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.welcome-text {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    color: #ffffff;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+    margin-bottom: 10px;
+}
+
+.main-title {
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin-top: 5px;
+    color: #fff;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+}
+
+/* ===== Section Titles ===== */
+h2.section-title {
+    text-align: center;
+    margin-bottom: 15px;
+    font-weight: 600;
+    font-size: 1.5rem;
+}
+
+/* ===== Input & Button ===== */
+input {
+    width: 100%;
+    padding: 16px;
+    border-radius: 15px;
+    border: none;
+    margin-top: 12px;
+    font-size: 16px;
+    outline: none;
+    background: rgba(255,255,255,0.85);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 15px;
+    background: white;
+    color: #0057ff;
+    border-radius: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+button:hover {
+    transform: scale(1.03);
+    background: #dce8ff;
+}
+
+/* ===== Loading Bola Kristal ===== */
+.loading {
+    text-align: center;
+    margin-top: 20px;
+    display: none;
+}
+
+.bola {
+    font-size: 50px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ===== Cuaca Cards ===== */
+.cards {
+    margin-top: 25px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: rgba(255,255,255,0.20);
+    backdrop-filter: blur(15px);
+    padding: 20px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: transform 0.4s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.4);
+}
+
+.icon { font-size: 45px; min-width: 45px; }
+.info { line-height: 1.4; color: #fff; }
+.date { font-weight: 600; font-size: 16px; }
+.temp { opacity: 0.9; font-size: 14px; }
+.saran { margin-top: 6px; font-size: 13px; }
+.saran-bencana { font-size: 13px; font-weight: 600; color: #FFF500; }
+
+/* ===== Section Text ===== */
+.section-text {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    padding: 22px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+/* ===== Hide Sections ===== */
+#tentang, #pengembang, #penanggulangan {
+    display: none;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+    .main { flex-direction: column; }
+    .sidebar { margin-top: 120px; width: 100%; flex-direction: row; overflow-x: auto; }
+    .sidebar a { flex: 1; text-align: center; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Logo SMK + Logo TKJ -->
+<div class="logo-container">
+    <img src="logo-SMK.png" alt="Logo SMK">
+    <img src="logo-tkj.png" alt="Logo TKJ">
+</div>
+
+<div class="main">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Ramalan Cuaca</h2>
+        <a onclick="showSection('dukun-cuaca')">🔮 Peramal Cuaca</a>
+        <a onclick="showSection('tentang')">📄 Tentang Aplikasi</a>
+        <a onclick="showSection('pengembang')">👩‍💻 Profil Pengembang</a>
+        <a onclick="showSection('penanggulangan')">⚠️ Penanggulangan Bencana</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        
+        <!-- Peramal Cuaca -->
+        <div id="dukun-cuaca" class="welcome-container">
+            <div class="welcome-text">Selamat datang di website kami</div>
+            <div class="main-title">🔮 Ramalan Cuaca 7 Days Kedepan</div>
+
+            <input type="text" id="kota" placeholder="Masukkan nama kota...">
+            <button onclick="cekCuaca()">Lihat Ramalan 🔮</button>
+            <div id="loading" class="loading">
+                <div class="bola">🔮</div>
+                <p>Mohon tunggu hasil ramalan nya ya...</p>
+            </div>
+            <div id="cards" class="cards"></div>
+        </div>
+
+       <!-- Tentang Aplikasi -->
+        <section id="tentang" class="section-text">
+            <h2 class="section-title">📄 Tentang Aplikasi</h2>
+            <p>Aplikasi Ramalan Cuaca 7 Hari ke Depan adalah solusi modern untuk mendapatkan informasi cuaca secara akurat, cepat, dan mudah dipahami. Dirancang untuk pengguna yang ingin merencanakan aktivitas sehari-hari, aplikasi ini menampilkan prediksi cuaca harian selama satu minggu penuh, mulai dari suhu, kondisi langit, curah hujan, hingga kelembapan dan kecepatan angin.</p>
+            <h3>Fitur Utama:</h3>
+            <ul>
+                <li><b>Prakiraan 7 Hari Mendatang:</b> Memberikan gambaran lengkap kondisi cuaca setiap hari, sehingga pengguna dapat merencanakan kegiatan dengan lebih baik.</li>
+                <li><b>Informasi Cuaca Detail:</b> Menyajikan suhu minimum dan maksimum, kondisi langit (cerah, berawan, hujan, dll.), kelembapan, dan kecepatan angin.</li>
+                <li><b>Antarmuka Interaktif & Responsif:</b> Tampilan modern dan mudah digunakan, dapat diakses dengan nyaman di desktop maupun perangkat mobile.</li>
+                <li><b>Loading Animasi Kreatif:</b> Menggunakan animasi bola kristal 🔮 saat data cuaca dimuat, memberikan pengalaman interaktif yang menyenangkan.</li>
+                <li><b>Rekomendasi Aktivitas:</b> Memberikan saran singkat terkait aktivitas yang sesuai dengan kondisi cuaca, misalnya olahraga outdoor, membawa payung, atau pakaian yang cocok.</li>
+                <li><b>Integrasi API Cuaca:</b> Memanfaatkan API cuaca terbaru untuk memastikan data yang disajikan akurat dan selalu diperbarui.</li>
+            </ul>
+            <h3>Tujuan Aplikasi:</h3>
+            <p>Aplikasi ini dibuat untuk membantu pengguna merencanakan kegiatan mereka dengan lebih efisien, mengurangi risiko terkena cuaca buruk, dan memberikan pengalaman interaktif yang menyenangkan. Dengan visualisasi yang jelas dan informasi yang lengkap, aplikasi ini cocok untuk siapa saja, mulai dari pelajar, pekerja, hingga keluarga yang ingin merencanakan aktivitas mingguan.</p>
+        </section>
+
+         <!-- Profil Pengembang -->
+        <section id="pengembang" class="section-text">
+            <h2 class="section-title">👩‍💻 Profil Pengembang</h2>
+            <p><b>Hasil Karya:</b> Kelompok 7 "Aura Weather Teknologi"</p>
+            <p><b>Kelas:</b> XII TJKT 1</p>
+            <p><b>Nama Anggota:</b></p>
+            <ul>
+                <li>Norkhalisah</li>
+                <li>Sophia Wahab</li>
+                <li>Tegar Aulia Abdul Aziz</li>
+                <li>Muhammad Sauqi</li>
+            </ul>
+            <p><b>Deskripsi Singkat:</b> Aplikasi ini dibuat untuk memudahkan masyarakat memantau cuaca di mana saja — <i>"Melihat cuaca lebih dari sekedar angka."</i></p>
+        </section>
+
+ <section id="penanggulangan" class="section-text">
+    <h2 class="section-title">⚠️ Penanggulangan Bencana</h2>
+
+    <div class="bencana-item">
+        <img src="banjir.png" alt="Banjir" class="disaster-icon">
+        <div class="bencana-text">
+            <h3>1.Banjir</h3>
+            <p>• Segera cari tempat tinggi,</p>
+            <p>• Siapkan tas darurat,</p>
+            <p>• Dan ikuti arahan BPBD.</p>
+            <p><b>📞 BPBD Tabalong:</b> <a href="tel:0822-1010-7129" style="color:#00ff73;">0822-1010-7129</a></p>
+        </div>
+    </div>
+
+    <div class="bencana-item">
+        <img src="longsor.png" alt="Longsor" class="disaster-icon">
+        <div class="bencana-text">
+            <h3>2.Longsor</h3>
+            <p>• Hindari lereng tanah labil,</p>
+            <p>• Segera evakuasi jika ada peringatan dini.</p>
+            <p><b>📞 BPBD Tabalong:</b> <a href="tel:0822-1010-7129" style="color:#00ff73;">0822-1010-7129</a></p>
+        </div>
+    </div>
+
+    <div class="bencana-item">
+        <img src="petir.png" alt="Petir" class="disaster-icon">
+        <div class="bencana-text">
+            <h3>3.Petir</h3>
+            <p>• Hindari lapangan terbuka,</p>
+            <p>• Cabut alat elektronik,</p>
+            <p>• Jangan berteduh di bawah pohon.</p>
+            <p><b>📞 BPBD Tabalong:</b> <a href="tel:0822-1010-7129" style="color:#00ff73;">0822-1010-7129</a></p>
+        </div>
+    </div>
+
+    <div class="bencana-item">
+        <img src="badai.png" alt="Badai" class="disaster-icon">
+        <div class="bencana-text">
+            <h3>4.Badai</h3>
+            <p>• Amankan barang di luar rumah,</p>
+            <p>• Tetap di dalam ruangan,</p>
+            <p>• Jauhi pohon serta tiang listrik.</p>
+            <p><b>📞 BPBD Tabalong:</b> <a href="tel:0822-1010-7129" style="color:#00ff73;">0822-1010-7129</a></p>
+        </div>
+    </div>
+
+    <div class="bencana-item">
+        <img src="panasekstrem.png" alt="Kebakaran Hutan/Panas Ekstrem" class="disaster-icon">
+        <div class="bencana-text">
+            <h3>5.Kebakaran Hutan/Panasa Ekstrem</h3>
+            <p>• Gunakan masker,</p>
+            <p>• Jauhi area terdampak asap,</p>
+            <p>• Segera laporkan titik api ke BPBD.</p>
+            <p><b>📞 BPBD Tabalong:</b> <a href="tel:0822-1010-7129" style="color:#00ff73;">0822-1010-7129</a></p>
+        </div>
+    </div>
+
+</section>
+
+<script>
+// ===== Fungsi untuk SPA (switch halaman) =====
+function showSection(sectionId) {
+    const sections = ['dukun-cuaca','tentang','pengembang','penanggulangan'];
+    sections.forEach(id => {
+        document.getElementById(id).style.display = (id === sectionId) ? 'block' : 'none';
+    });
+}
+
+// ===== Fungsi Cuaca =====
+function getIcon(code) {
+    if (code === 0) return "☀️";
+    if ([1,2].includes(code)) return "🌤️";
+    if (code===3) return "☁️";
+    if ([45,48].includes(code)) return "🌫️";
+    if ([51,53,55].includes(code)) return "🌦️";
+    if ([61,63,65].includes(code)) return "🌧️";
+    if ([66,67].includes(code)) return "🌨️";
+    if ([71,73,75].includes(code)) return "❄️";
+    if ([80,81,82].includes(code)) return "🌦️";
+    if ([95].includes(code)) return "⛈️";
+    return "🌈";
+}
+
+function pakaianSaran(code) {
+    if ([61,63,65,80,81,82].includes(code)) return "Bawa payung! ☔";
+    if ([66,67,71,75].includes(code)) return "Siapkan jas hujan! 🌧️";
+    if (code===0) return "Cerah! Pakai pakaian adem ☀️";
+    if ([1,2,3].includes(code)) return "Mendung, pakai jaket ringan ☁️";
+    return "Cuaca tidak menentu, siap-siap ya! 🌈";
+}
+
+function tipsBencana(code) {
+    if ([61,63,65,80,81,82].includes(code)) {
+        return "⚠️ Bawa jas hujan & payung, waspada banjir di daerah rendah!";
+    }
+    if ([66,67].includes(code)) {
+        return "⚠️ Siapkan jas hujan tebal & hindari lereng tanah labil!";
+    }
+    if ([95].includes(code)) {
+        return "⚡ Hati-hati petir! Jangan berdiri di lapangan terbuka.";
+    }
+    if (code===0) {
+        return "🔥 Cuaca cerah & panas, minum cukup air dan lindungi diri dari sinar matahari.";
+    }
+    if ([1,2,3].includes(code)) {
+        return "🌤️ Cuaca mendung, tetap siapkan jaket ringan dan waspada perubahan cuaca.";
+    }
+    return "🌈 Perhatikan cuaca dan selalu siap dengan tindakan aman.";
+}
+    
+function namaHari(tanggal) {
+    const hariList = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+    return hariList[new Date(tanggal).getDay()];
+}
+
+function cekCuaca() {
+    const kota = document.getElementById("kota").value;
+    const cards = document.getElementById("cards");
+    const loading = document.getElementById("loading");
+    cards.innerHTML = "";
+    loading.style.display = "block";
+
+    fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${kota}`)
+        .then(res=>res.json())
+        .then(data=>{
+            if(!data.results){
+                loading.style.display="none";
+                cards.innerHTML="<p>Kota tidak ditemukan ❌</p>";
+                return;
+            }
+            const lat=data.results[0].latitude;
+            const lon=data.results[0].longitude;
+
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Asia%2FJakarta`)
+                .then(res=>res.json())
+                .then(cuaca=>{
+                    loading.style.display="none";
+                    cards.innerHTML=`<h3 style="text-align:center; color:#fff;">📍 ${kota}</h3>`;
+                    for(let i=0;i<7;i++){
+                        const kode=cuaca.daily.weathercode[i];
+                        const icon=getIcon(kode);
+                        const saran=pakaianSaran(kode);
+                        const bencana=tipsBencana(kode);
+                        cards.innerHTML+=`
+                        <div class="card">
+                            <div class="icon">${icon}</div>
+                            <div class="info">
+                                <div class="date">${namaHari(cuaca.daily.time[i])} - ${cuaca.daily.time[i]}</div>
+                                <div class="temp">🌡 Max: ${cuaca.daily.temperature_2m_max[i]}°C</div>
+                                <div class="temp">❄ Min: ${cuaca.daily.temperature_2m_min[i]}°C</div>
+                                <div class="saran">🔔 ${saran}</div>
+                                <div class="saran-bencana">${bencana}</div>
+                            </div>
+                        </div>`;
+                    }
+                });
+        });
+}
+</script>
+</body>
+</html>
